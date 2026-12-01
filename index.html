@@ -24,7 +24,12 @@ html,body{height:100%;background:var(--bg);color:var(--txt);
   overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
 input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
-#app{height:100dvh;position:relative;overflow:hidden}
+#app{position:fixed;top:0;left:0;right:0;height:100%;overflow:hidden}
+/* iOS 26, app installata: la finestra è più corta dello schermo. La pagina viene allungata fino al fondo dello schermo
+   (contenitore non fisso, altrimenti iOS non lo disegna oltre la finestra) e i contenuti in alto scendono fuori dalla zona sfumata */
+.iosfix,.iosfix body{height:var(--appH)}
+.iosfix #app{position:absolute;height:var(--appH)}
+.iosfix .view{padding-top:calc(var(--sa-t) + max(22px, var(--shift) - 4px));padding-bottom:max(10px, calc(var(--sa-b) - 16px))}
 .view{position:absolute;inset:0;display:none;flex-direction:column;
   padding:calc(var(--sa-t) + 6px) 14px calc(var(--sa-b) + 12px)}
 .view.attiva{display:flex}
@@ -278,7 +283,7 @@ body.orizz:not(.in-run) #ruota{display:flex}
 /* finestra di conferma */
 .modale{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:24px;z-index:30}
 .modale .box{background:var(--card);border-radius:18px;padding:20px;width:100%;max-width:340px}
-.modale p{font-size:17px;line-height:1.4;margin-bottom:18px;text-align:center}
+.modale p{font-size:17px;line-height:1.4;margin-bottom:18px;text-align:center;white-space:pre-line}
 .mod-btn{display:flex;gap:10px}
 .mod-btn button{flex:1;min-height:48px;border-radius:12px;background:var(--card2);font-weight:700}
 .mod-btn #mod-si{background:var(--perico);color:#fff}
@@ -517,7 +522,7 @@ body.orizz:not(.in-run) #ruota{display:flex}
 <script>
 'use strict';
 const VERSIONE = 'v4.4';
-const NOTE = '<b>v4.4</b> — Nuova icona, coordinata con Passo e Misura Percorso: cronometro e guantone ridisegnati con tratto uniforme su fondo arancione sfumato.<br>' + '<b>v4.3</b> — Scorrendo una scheda verso sinistra compaiono Duplica ed Elimina.<br>' + '<b>v4.2</b> — Pagina principale: toccando una scheda si apre la modifica, il pulsante verde ▶ avvia l’allenamento; tenendo premuta una scheda la si trascina per cambiare l’ordine. Duplica ed Elimina sono in fondo all’editor.<br>' + '<b>v4.1</b> — Secondi per ripetizione regolabili per ogni esercizio; il valore nelle Impostazioni (2 s) vale come partenza per i nuovi.<br>' + '<b>v4.0</b> — Menu ⋯ sulle schede con Modifica, Duplica ed Elimina. Intervalli di lavoro a tempo o a ripetizioni. Giri totali: ripetono tutto il workout o un tratto di blocchi, con recupero tra i giri.<br>' + '<b>v3.1</b> — Libreria completa: 799 esercizi tra corpo libero, stretching, manubri, kettlebell, elastici, palla medica e corda, con nomi e istruzioni in italiano; aggiunti esercizi di core, mobilità e yoga e cardio da circuito (plank, gatto-mucca, saluto al sole, skip, shadow boxing…).<br>' + '<b>v3.0</b> — Libreria di esercizi: nuova schermata Esercizi con ricerca e filtri per gruppo muscolare e attrezzo, scheda con le istruzioni, esercizi personali. Negli intervalli il pulsante libreria permette di scegliere l’esercizio; quelli “per lato” creano due intervalli, destra e sinistra. Primo blocco: kettlebell, palla medica, corda e cardio.<br>' + '<b>v2.3</b> — Nuova icona: cronometro con guantone da boxe, bianco su fondo arancione.<br>' + '<b>v2.2</b> — Predisposizione per la libreria di esercizi: l’app legge il file esercizi.json, suggerisce gli esercizi mentre scrivi e li collega agli intervalli; la libreria entra in esportazione e importazione.<br>' + '<b>v2.1</b> — Intervalli riordinabili con le frecce ↑ ↓; pulsante “Fatto” del blocco più visibile, in alto a destra.<br>' + '<b>v2.0</b> — Allenamenti a blocchi: ogni blocco ha i suoi intervalli di lavoro e riposo, il numero di ripetizioni e un recupero finale facoltativo. Ogni intervallo di lavoro può avere il nome dell’esercizio, mostrato e annunciato durante l’allenamento. Nuovo modello “Circuito”. I timer creati con la v1 vengono convertiti in automatico.<br>'
+const NOTE = '<b>v4.4</b> — iPhone con iOS 26, app installata: niente più spazio vuoto in basso e intestazioni spostate fuori dalla zona sfumata in alto. Toccando la versione nelle Impostazioni compaiono le misure dello schermo.<br>' + '<b>v4.3</b> — Scorrendo una scheda verso sinistra compaiono Duplica ed Elimina.<br>' + '<b>v4.2</b> — Pagina principale: toccando una scheda si apre la modifica, il pulsante verde ▶ avvia l’allenamento; tenendo premuta una scheda la si trascina per cambiare l’ordine. Duplica ed Elimina sono in fondo all’editor.<br>' + '<b>v4.1</b> — Secondi per ripetizione regolabili per ogni esercizio; il valore nelle Impostazioni (2 s) vale come partenza per i nuovi.<br>' + '<b>v4.0</b> — Menu ⋯ sulle schede con Modifica, Duplica ed Elimina. Intervalli di lavoro a tempo o a ripetizioni. Giri totali: ripetono tutto il workout o un tratto di blocchi, con recupero tra i giri.<br>' + '<b>v3.1</b> — Libreria completa: 799 esercizi tra corpo libero, stretching, manubri, kettlebell, elastici, palla medica e corda, con nomi e istruzioni in italiano; aggiunti esercizi di core, mobilità e yoga e cardio da circuito (plank, gatto-mucca, saluto al sole, skip, shadow boxing…).<br>' + '<b>v3.0</b> — Libreria di esercizi: nuova schermata Esercizi con ricerca e filtri per gruppo muscolare e attrezzo, scheda con le istruzioni, esercizi personali. Negli intervalli il pulsante libreria permette di scegliere l’esercizio; quelli “per lato” creano due intervalli, destra e sinistra. Primo blocco: kettlebell, palla medica, corda e cardio.<br>' + '<b>v2.3</b> — Nuova icona: cronometro con guantone da boxe, bianco su fondo arancione.<br>' + '<b>v2.2</b> — Predisposizione per la libreria di esercizi: l’app legge il file esercizi.json, suggerisce gli esercizi mentre scrivi e li collega agli intervalli; la libreria entra in esportazione e importazione.<br>' + '<b>v2.1</b> — Intervalli riordinabili con le frecce ↑ ↓; pulsante “Fatto” del blocco più visibile, in alto a destra.<br>' + '<b>v2.0</b> — Allenamenti a blocchi: ogni blocco ha i suoi intervalli di lavoro e riposo, il numero di ripetizioni e un recupero finale facoltativo. Ogni intervallo di lavoro può avere il nome dell’esercizio, mostrato e annunciato durante l’allenamento. Nuovo modello “Circuito”. I timer creati con la v1 vengono convertiti in automatico.<br>'
   + '<b>v1.1</b> — Schermata di allenamento anche in orizzontale; le altre schermate chiedono di ruotare il telefono.<br>'
   + '<b>v1.0</b> — Prima versione.';
 const LS = { timer: 'ti_timer', imp: 'ti_impostazioni', run: 'ti_in_corso', esercizi: 'ti_esercizi', recenti: 'ti_recenti' };
@@ -1592,6 +1597,41 @@ function controllaOrientamento() {
   document.body.classList.toggle('orizz', orizz && telefono);
 }
 window.addEventListener('resize', controllaOrientamento);
+
+/* ---------- iOS 26: adattamento allo schermo (stessa soluzione di Misura Percorso) ---------- */
+function misuraSchermo() {
+  const st = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  const root = document.documentElement;
+  if (st && navigator.maxTouchPoints > 0) {
+    const H = innerWidth > innerHeight ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+    if (H > innerHeight + 10) { root.classList.add('iosfix'); root.style.setProperty('--appH', H + 'px'); root.style.setProperty('--shift', (H - innerHeight) + 'px'); }
+    else root.classList.remove('iosfix');
+  } else root.classList.remove('iosfix');
+}
+misuraSchermo();
+window.addEventListener('resize', misuraSchermo);
+window.addEventListener('orientationchange', () => setTimeout(misuraSchermo, 150));
+// con la correzione attiva la pagina è più alta della finestra: impedisce che scorra e si sposti
+window.addEventListener('scroll', () => { if (scrollY || scrollX) scrollTo(0, 0); }, { passive: true });
+// misure dello schermo: tocca il numero di versione nelle Impostazioni
+$('ver-imp').onclick = () => {
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;top:0;left:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);visibility:hidden';
+  document.body.appendChild(probe); const cs = getComputedStyle(probe);
+  const vv = window.visualViewport, r = $('app').getBoundingClientRect(), v = document.querySelector('.view.attiva').getBoundingClientRect();
+  const st = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  const fix = document.documentElement.classList.contains('iosfix');
+  avviso(['Misure dello schermo (' + VERSIONE + ')',
+    'schermo: ' + screen.width + ' × ' + screen.height,
+    'finestra: ' + innerWidth + ' × ' + innerHeight,
+    'area visibile: ' + (vv ? Math.round(vv.height) + ' (scostamento ' + Math.round(vv.offsetTop) + ')' : 'n.d.'),
+    'documento: ' + document.documentElement.clientHeight,
+    'margini sicuri: sopra ' + cs.paddingTop + ', sotto ' + cs.paddingBottom,
+    'app: da ' + Math.round(r.top) + ' a ' + Math.round(r.bottom),
+    'schermata: da ' + Math.round(v.top) + ' a ' + Math.round(v.bottom),
+    'installata: ' + (st ? 'sì' : 'no') + ' · correzione: ' + (fix ? 'attiva (+' + getComputedStyle(document.documentElement).getPropertyValue('--shift').trim() + ')' : 'non attiva')].join('\n'));
+  probe.remove();
+};
 window.addEventListener('orientationchange', () => setTimeout(controllaOrientamento, 150));
 try { screen.orientation.addEventListener('change', controllaOrientamento); } catch (e) {}
 controllaOrientamento();
